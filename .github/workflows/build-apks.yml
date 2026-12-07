@@ -22,14 +22,13 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-          cache: 'gradle'
 
       - name: Build Customer APK
         run: |
           cd customer-app
           npm install
           npx cap init "MLBB Skin Vault" "com.mlbbskinvault.customer" --web-dir=www
-          npx cap add android
+          [ -d android ] || npx cap add android
           npx cap sync android
           cd android
           ./gradlew assembleDebug
@@ -40,7 +39,7 @@ jobs:
           cd admin-app
           npm install
           npx cap init "MLBB Admin Panel" "com.mlbbskinvault.admin" --web-dir=www
-          npx cap add android
+          [ -d android ] || npx cap add android
           npx cap sync android
           cd android
           ./gradlew assembleDebug
