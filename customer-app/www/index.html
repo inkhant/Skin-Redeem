@@ -576,6 +576,11 @@
         }
 
         function renderSkinsGrid(items) {
+            if (!Array.isArray(items)) {
+                if (typeof skins !== 'undefined' && Array.isArray(skins)) items = skins;
+                else if (Array.isArray(window.skins)) items = window.skins;
+                else items = [];
+            }
             const grid = document.getElementById('skinsGrid');
             const emptyState = document.getElementById('emptyState');
             if (!grid) return;
