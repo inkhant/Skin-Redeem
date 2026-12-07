@@ -36,14 +36,14 @@ jobs:
 
       - name: Build Admin APK
         run: |
-          cd ../../admin-app
+          cd admin-app
           npm install
           npx cap init "MLBB Admin Panel" "com.mlbbskinvault.admin" --web-dir=www
           npx cap add android
           npx cap sync android
           cd android
           ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../../MLBB-Admin.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../MLBB-Admin.apk
 
       - name: Upload APK Artifacts
         uses: actions/upload-artifact@v4
