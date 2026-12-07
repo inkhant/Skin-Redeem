@@ -605,24 +605,27 @@
                 return `
                     <div class="group bg-esportsCard border border-slate-800/90 hover:border-amber-500/40 rounded-2xl overflow-hidden flex flex-col justify-between shadow-lg transition-all">
                         <div class="relative h-28 bg-gradient-to-br ${bgGrad} p-3 flex flex-col justify-between overflow-hidden">
-                            <div class="flex items-center justify-between z-10">
-                                <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider text-white ${getTierClass(skin.tier)}">
-                                    ${skin.tier}
-                                </span>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold backdrop-blur-md ${isAvailable ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'}">
-                                    ${isAvailable ? `Stock: ${stockCount}` : 'Sold Out'}
-                                </span>
-                            </div>
-
-                            <div class="absolute right-2 bottom-1 opacity-15 group-hover:scale-110 transition-transform">
-                                <i data-lucide="${skin.icon || 'sparkles'}" class="w-16 h-16 text-white"></i>
-                            </div>
-
-                            <div class="z-10">
-                                <p class="text-[11px] font-semibold text-slate-300 leading-none">${skin.hero}</p>
-                                <h3 class="text-sm font-extrabold text-white truncate mt-0.5">${skin.skin}</h3>
-                            </div>
+                        ${hasImage ? `<img src="${skin.imageUrl}" alt="${skin.hero} ${skin.skin}" class="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform">` : ''}
+                        <div class="relative z-10 flex items-center justify-between">
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider text-white ${getTierClass(skin.tier)}">
+                                ${skin.tier}
+                            </span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold backdrop-blur-md ${isAvailable ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'}">
+                                ${isAvailable ? `Stock: ${stockCount}` : 'Sold Out'}
+                            </span>
                         </div>
+
+                        ${!hasImage ? `
+                        <div class="absolute right-2 bottom-1 opacity-15 group-hover:scale-110 transition-transform">
+                            <i data-lucide="${skin.icon || 'sparkles'}" class="w-16 h-16 text-white"></i>
+                        </div>` : `
+                        <div class="absolute inset-0 bg-gradient-to-t from-esportsCard via-black/30 to-transparent pointer-events-none"></div>`}
+
+                        <div class="relative z-10">
+                            <p class="text-[11px] font-semibold text-slate-200 leading-none drop-shadow">${skin.hero}</p>
+                            <h3 class="text-sm font-extrabold text-white truncate mt-0.5 drop-shadow">${skin.skin}</h3>
+                        </div>
+                    </div>
 
                         <div class="p-3 space-y-2.5">
                             <div>
