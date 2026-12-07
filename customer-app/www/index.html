@@ -68,6 +68,26 @@
         .badge-collector { background: linear-gradient(135deg, #EAB308 0%, #854D0E 100%); box-shadow: 0 0 10px rgba(234, 179, 8, 0.35); }
         .badge-epic { background: linear-gradient(135deg, #8B5CF6 0%, #5B21B6 100%); box-shadow: 0 0 10px rgba(139, 92, 246, 0.35); }
         .badge-starlight { background: linear-gradient(135deg, #06B6D4 0%, #0E7490 100%); box-shadow: 0 0 10px rgba(6, 182, 212, 0.35); }
+    
+        /* Smooth 120fps-style scrolling optimizations */
+        html, body {
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+        }
+        #skinsGrid {
+            contain: layout style;
+        }
+        #skinsGrid > div {
+            transform: translateZ(0);
+            backface-visibility: hidden;
+            will-change: transform;
+        }
+        #skinsGrid img {
+            transform: translateZ(0);
+            backface-visibility: hidden;
+        }
+
     </style>
 </head>
 <body class="min-h-screen pb-24 select-none">
@@ -596,15 +616,12 @@
                 const stockCount = Array.isArray(skin.codes) ? skin.codes.length : (skin.stock || 0);
                 const isAvailable = stockCount > 0;
                 const bgGrad = skin.artGradient || 'from-indigo-600 via-purple-700 to-slate-900';
-                const hasImage = typeof skin.imageUrl === 'string' && skin.imageUrl.trim() !== '';
-                const safeImg = hasImage ? skin.imageUrl.trim().replace(/"/g, '&quot;') : '';
                 const tierCls = typeof getTierClass === 'function' ? getTierClass(skin.tier) : 'bg-amber-500';
                 const priceVal = Number(skin.priceMMK || skin.price || 0).toLocaleString();
 
                 return `
                     <div onclick="openOrderModal('${skin.id}')" class="group cursor-pointer bg-esportsCard rounded-2xl border border-esportsBorder hover:border-amber-400/60 overflow-hidden transition-all active:scale-[0.98] flex flex-col justify-between">
                         <div class="relative h-28 bg-gradient-to-br ${bgGrad} p-3 flex flex-col justify-between overflow-hidden">
-                            ${hasImage ? `<img src="${safeImg}" alt="${skin.hero || ''} ${skin.skin || ''}" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform">` : ''}
                             <div class="relative z-10 flex items-center justify-between gap-1">
                                 <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider text-white ${tierCls}">
                                     ${skin.tier || 'Skin'}
@@ -613,12 +630,9 @@
                                     ${isAvailable ? `Stock: ${stockCount}` : 'Sold Out'}
                                 </span>
                             </div>
-
-                            ${!hasImage ? `
                             <div class="absolute right-2 bottom-1 opacity-15 group-hover:scale-110 transition-transform pointer-events-none">
                                 <i data-lucide="${skin.icon || 'sparkles'}" class="w-16 h-16 text-white"></i>
-                            </div>` : `
-                            <div class="absolute inset-0 bg-gradient-to-t from-esportsCard via-black/30 to-transparent pointer-events-none"></div>`}
+                            </div>
 
                             <div class="relative z-10">
                                 <p class="text-[11px] font-semibold text-slate-200 leading-none drop-shadow">${skin.hero || ''}</p>
