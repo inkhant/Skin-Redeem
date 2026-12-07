@@ -16,10 +16,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
-          cache-dependency-path: |
-            customer-app/package-lock.json
-            admin-app/package-lock.json
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
@@ -36,7 +32,7 @@ jobs:
           npx cap add android
           npx cap sync android
           cd android
-          ./gradlew assembleDebug --refresh-dependencies
+          ./gradlew assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk ../../MLBB-Customer.apk
 
       - name: Build Admin APK
