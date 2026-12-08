@@ -68,26 +68,6 @@
         .badge-collector { background: linear-gradient(135deg, #EAB308 0%, #854D0E 100%); box-shadow: 0 0 10px rgba(234, 179, 8, 0.35); }
         .badge-epic { background: linear-gradient(135deg, #8B5CF6 0%, #5B21B6 100%); box-shadow: 0 0 10px rgba(139, 92, 246, 0.35); }
         .badge-starlight { background: linear-gradient(135deg, #06B6D4 0%, #0E7490 100%); box-shadow: 0 0 10px rgba(6, 182, 212, 0.35); }
-    
-        /* Smooth 120fps-style scrolling optimizations */
-        html, body {
-            scroll-behavior: smooth;
-            -webkit-overflow-scrolling: touch;
-            overscroll-behavior-y: contain;
-        }
-        #skinsGrid {
-            contain: layout style;
-        }
-        #skinsGrid > div {
-            transform: translateZ(0);
-            backface-visibility: hidden;
-            will-change: transform;
-        }
-        #skinsGrid img {
-            transform: translateZ(0);
-            backface-visibility: hidden;
-        }
-
     </style>
 </head>
 <body class="min-h-screen pb-24 select-none">
@@ -595,67 +575,75 @@
             renderSkinsGrid();
         }
 
-        function renderSkinsGrid(items) {
-            if (!Array.isArray(items)) {
-                if (typeof skins !== 'undefined' && Array.isArray(skins)) items = skins;
-                else if (Array.isArray(window.skins)) items = window.skins;
-                else items = [];
-            }
+        function renderSkinsGrid() {
             const grid = document.getElementById('skinsGrid');
-            const emptyState = document.getElementById('emptyState');
-            if (!grid) return;
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
 
-            if (!items || items.length === 0) {
-                grid.innerHTML = '';
-                if (emptyState) emptyState.classList.remove('hidden');
+            const filtered = skinsList.filter(item => {
+                const matchSearch = item.hero.toLowerCase().includes(query) || item.skin.toLowerCase().includes(query);
+                const matchCat = selectedCategory === 'All' || item.tier.toLowerCase() === selectedCategory.toLowerCase();
+                return matchSearch && matchCat;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-12 text-center bg-esportsCard border border-slate-800 rounded-2xl">
+                        <i data-lucide="search-x" class="w-10 h-10 text-slate-600 mx-auto mb-2"></i>
+                        <p class="text-sm font-bold text-slate-300">ရှာဖွေသော Skin မတွေ့ပါ</p>
+                        <p class="text-xs text-slate-500 mt-1">အခြား Hero သို့မဟုတ် Category ပြောင်း၍ ရှာကြည့်ပါ</p>
+                    </div>
+                `;
+                lucide.createIcons();
                 return;
             }
-            if (emptyState) emptyState.classList.add('hidden');
 
-            grid.innerHTML = items.map(skin => {
-                const stockCount = Array.isArray(skin.codes) ? skin.codes.length : (skin.stock || 0);
+            grid.innerHTML = filtered.map(skin => {
+                const stockCount = typeof skin.stock === 'number' ? skin.stock : (skin.codes ? skin.codes.length : 0);
                 const isAvailable = stockCount > 0;
-                const bgGrad = skin.artGradient || 'from-indigo-600 via-purple-700 to-slate-900';
-                const tierCls = typeof getTierClass === 'function' ? getTierClass(skin.tier) : 'bg-amber-500';
-                const priceVal = Number(skin.priceMMK || skin.price || 0).toLocaleString();
+                const bgGrad = skin.artGradient || 'from-slate-800 via-slate-900 to-slate-950';
 
                 return `
-                    <div onclick="openOrderModal('${skin.id}')" class="group cursor-pointer bg-esportsCard rounded-2xl border border-esportsBorder hover:border-amber-400/60 overflow-hidden transition-all active:scale-[0.98] flex flex-col justify-between">
+                    <div class="group bg-esportsCard border border-slate-800/90 hover:border-amber-500/40 rounded-2xl overflow-hidden flex flex-col justify-between shadow-lg transition-all">
                         <div class="relative h-28 bg-gradient-to-br ${bgGrad} p-3 flex flex-col justify-between overflow-hidden">
-                            <div class="relative z-10 flex items-center justify-between gap-1">
-                                <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider text-white ${tierCls}">
-                                    ${skin.tier || 'Skin'}
+                            <div class="flex items-center justify-between z-10">
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider text-white ${getTierClass(skin.tier)}">
+                                    ${skin.tier}
                                 </span>
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold backdrop-blur-md ${isAvailable ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'}">
                                     ${isAvailable ? `Stock: ${stockCount}` : 'Sold Out'}
                                 </span>
                             </div>
-                            <div class="absolute right-2 bottom-1 opacity-15 group-hover:scale-110 transition-transform pointer-events-none">
+
+                            <div class="absolute right-2 bottom-1 opacity-15 group-hover:scale-110 transition-transform">
                                 <i data-lucide="${skin.icon || 'sparkles'}" class="w-16 h-16 text-white"></i>
                             </div>
 
-                            <div class="relative z-10">
-                                <p class="text-[11px] font-semibold text-slate-200 leading-none drop-shadow">${skin.hero || ''}</p>
-                                <h3 class="text-sm font-extrabold text-white truncate mt-0.5 drop-shadow">${skin.skin || ''}</h3>
+                            <div class="z-10">
+                                <p class="text-[11px] font-semibold text-slate-300 leading-none">${skin.hero}</p>
+                                <h3 class="text-sm font-extrabold text-white truncate mt-0.5">${skin.skin}</h3>
                             </div>
                         </div>
 
-                        <div class="p-3 flex items-center justify-between gap-2">
+                        <div class="p-3 space-y-2.5">
                             <div>
-                                <p class="text-[10px] text-slate-400">${skin.role || 'MLBB'}</p>
-                                <p class="text-sm font-extrabold text-amber-400">${priceVal} Ks</p>
+                                <p class="text-[10px] text-slate-400">Redeem Code ဈေးနှုန်း</p>
+                                <p class="text-sm font-extrabold text-amber-400">${formatMMK(skin.price)}</p>
                             </div>
-                            <span class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold ${isAvailable ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-500'}">
-                                ${isAvailable ? 'Buy' : 'Out'}
-                            </span>
+
+                            <button onclick="openCheckoutModal('${skin.id}')" ${!isAvailable ? 'disabled' : ''} 
+                                class="w-full py-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition
+                                ${isAvailable 
+                                    ? 'bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 shadow-md shadow-cyan-500/15 active:scale-95' 
+                                    : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">
+                                <i data-lucide="${isAvailable ? 'shopping-cart' : 'lock'}" class="w-3.5 h-3.5"></i>
+                                ${isAvailable ? 'Buy Code' : 'Out of Stock'}
+                            </button>
                         </div>
                     </div>
                 `;
             }).join('');
 
-            if (window.lucide && typeof window.lucide.createIcons === 'function') {
-                window.lucide.createIcons();
-            }
+            lucide.createIcons();
         }
 
         // =========================================================================
