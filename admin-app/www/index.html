@@ -873,10 +873,12 @@
                         status: 'approved',
                         redeemCode: assignedCode
                     });
-                } catch (err) {
-                    showToast('Cloud Update Error', 'error');
-                    return;
-                }
+                  } catch (err) {
+    console.error("Approve error:", err);
+    showToast('Cloud Error: ' + err.message, 'error');
+    return;
+  }
+
             } else {
                 persistSharedState();
             }
