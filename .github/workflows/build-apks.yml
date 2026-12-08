@@ -25,25 +25,25 @@ jobs:
 
       - name: Build Customer APK
         run: |
-          cd customer-app
+          cd "$GITHUB_WORKSPACE/customer-app"
           npm install
           npx cap init "MLBB Skin Vault" "com.mlbbskinvault.customer" --web-dir=www
-          npx cap add android
+          [ -d android ] || npx cap add android
           npx cap sync android
           cd android
           ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../../MLBB-Customer.apk
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/MLBB-Customer.apk"
 
       - name: Build Admin APK
         run: |
-          cd ../../admin-app
+          cd "$GITHUB_WORKSPACE/admin-app"
           npm install
           npx cap init "MLBB Admin Panel" "com.mlbbskinvault.admin" --web-dir=www
-          npx cap add android
+          [ -d android ] || npx cap add android
           npx cap sync android
           cd android
           ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../../MLBB-Admin.apk
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/MLBB-Admin.apk"
 
       - name: Upload APK Artifacts
         uses: actions/upload-artifact@v4
